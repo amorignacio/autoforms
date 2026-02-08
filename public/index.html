@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Formularios Automotor</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/validation.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Formularios Automotor</h1>
+
+    <form method="POST" action="/generar">
+
+      <!-- FORMULARIO -->
+      <div class="card">
+        <h2>Tipo de formulario</h2>
+        <div class="form-group">
+          <select name="formulario" required>
+            <option value="form04">Formulario 04</option>
+            <option value="form08">Formulario 08</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- VEHÍCULO -->
+      <div class="card">
+        <h2>Datos del Vehículo</h2>
+        <div class="grid">
+          <div class="form-group">
+            <label>Patente</label>
+            <input type="text" name="vehiculo_patente" />
+          </div>
+          <div class="form-group">
+            <label>Nº Chasis</label>
+            <input type="text" name="vehiculo_chasis" />
+          </div>
+          <div class="form-group">
+            <label>Nº Motor</label>
+            <input type="text" name="vehiculo_motor" />
+          </div>
+        </div>
+      </div>
+
+      <!-- VENDEDOR -->
+      <div class="card">
+        <h2>Vendedor</h2>
+        <div class="grid">
+          <div class="form-group">
+            <input type="text" name="vendedor_nombre" placeholder="Nombre" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="vendedor_apellido" placeholder="Apellido" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="vendedor_dni" placeholder="DNI" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="vendedor_cuil" placeholder="CUIL / CUIT" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="vendedor_domicilio" placeholder="Domicilio" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <select name="vendedor_estadoCivil">
+            <option value="">Seleccione estado civil</option>
+            <option value="soltero">Soltero</option>
+            <option value="casado">Casado</option>
+            <option value="divorciado">Divorciado</option>
+            <option value="viudo">Viudo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- COMPRADOR -->
+      <div class="card">
+        <h2>Comprador</h2>
+        <div class="grid">
+          <div class="form-group">
+            <input type="text" name="comprador_nombre" placeholder="Nombre" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="comprador_apellido" placeholder="Apellido" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="comprador_dni" placeholder="DNI" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="comprador_cuil" placeholder="CUIL / CUIT" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="comprador_domicilio" placeholder="Domicilio" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <select name="comprador_estadoCivil">
+            <option value="">Seleccione estado civil</option>
+            <option value="soltero">Soltero</option>
+            <option value="casado">Casado</option>
+            <option value="divorciado">Divorciado</option>
+            <option value="viudo">Viudo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CÓNYUGE -->
+      <div class="card">
+        <h2>Cónyuge / Representante</h2>
+
+        <div class="form-group checkbox">
+          <input type="checkbox" id="tieneConyuge" name="tieneConyuge" value="SI" />
+          <label for="tieneConyuge">Incluir cónyuge / representante</label>
+        </div>
+
+        <div id="conyugeCampos" class="grid">
+          <div class="form-group">
+            <input type="text" name="conyuge_nombre" placeholder="Nombre" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="conyuge_apellido" placeholder="Apellido" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="conyuge_dni" placeholder="DNI" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="conyuge_cuil" placeholder="CUIL / CUIT" />
+          </div>
+          <div class="form-group">
+            <input type="text" name="conyuge_domicilio" placeholder="Domicilio" />
+          </div>
+
+          <div class="form-group">
+            <select name="conyuge_estadoCivil">
+              <option value="">Seleccione estado civil</option>
+              <option value="soltero">Soltero/a</option>
+              <option value="casado">Casado/a</option>
+              <option value="divorciado">Divorciado/a</option>
+              <option value="viudo">Viudo/a</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    <button type="submit">Generar PDF</button>
+
+    </form>
+  </div>
+
+  <script>
+    const checkbox = document.getElementById("tieneConyuge");
+    const campos = document.getElementById("conyugeCampos");
+
+    checkbox.addEventListener("change", () => {
+      campos.style.display = checkbox.checked ? "grid" : "none";
+    });
+  </script>
+
+
+</body>
+
+</html>

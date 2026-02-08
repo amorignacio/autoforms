@@ -1,0 +1,26 @@
+{
+  "name": "formularios",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "DEBUG=true node index.js"
+  },
+  "keywords": [
+    "pdf",
+    "forms",
+    "express",
+    "Argentina"
+  ],
+  "author": "",
+  "license": "ISC",
+  "description": "Modern form-to-PDF generator for vehicle transfers",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "pdf-lib": "^1.17.1"
+  }
+}
