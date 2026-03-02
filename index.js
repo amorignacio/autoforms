@@ -1,129 +1,49 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-
-import config from './config.js';
-import { logger } from './logger.js';
-import { MENSAJES_ERROR, ROLES } from './constants.js';
-import { validarPatente, validarPersona } from './helpers/validators.js';
 import { generarPDF } from './pdf.js';
-import { extractFormData, formatPersonData } from './formDataExtractor.js';
-import { 
-  requestLogger, 
-  notFound, 
-  errorHandler, 
-  asyncHandler 
-} from './middleware.js';
 
-// ESM compatibility
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
 const app = express();
+const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || 'localhost';
 
-// ============= MIDDLEWARE =============
+// Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, config.paths.public)));
-app.use(requestLogger);
+app.use(express.static(path.join(__dirname, 'public')));
 
-// ============= ROUTES =============
-// GET / - Serve main form page
+// Routes
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, config.paths.public, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// POST /generar - Generate PDF from form data
-app.post('/generar', asyncHandler(async (req, res) => {
+app.post('/generar', async (req, res) => {
   try {
-    // Validate tieneConyuge field
-    if (req.body.tieneConyuge && !['SI', 'NO'].includes(req.body.tieneConyuge)) {
-      const error = new Error(MENSAJES_ERROR.TIENECONYUGE_INVALIDO);
-      error.statusCode = 400;
-      throw error;
-    }
-
-    // Extract form data
-    const { vehiculo, vendedor, comprador, conyuge } = extractFormData(req.body);
-
-    // Validate vehicle license plate
-    if (!validarPatente(vehiculo.patente)) {
-      const error = new Error(MENSAJES_ERROR.PATENTE_INVALIDA);
-      error.statusCode = 400;
-      throw error;
-    }
-
-    // Validate seller
-    validarPersona({
-      rol: ROLES.VENDEDOR,
-      nombre: vendedor.nombre,
-      apellido: vendedor.apellido,
-      dni: vendedor.dni,
-      cuil: vendedor.cuil,
-      domicilio: vendedor.domicilio,
-      estadoCivil: vendedor.estadoCivil
-    });
-
-    // Validate buyer
-    validarPersona({
-      rol: ROLES.COMPRADOR,
-      nombre: comprador.nombre,
-      apellido: comprador.apellido,
-      dni: comprador.dni,
-      cuil: comprador.cuil,
-      domicilio: comprador.domicilio,
-      estadoCivil: comprador.estadoCivil
-    });
-
-    // Validate spouse if present
-    if (conyuge) {
-      validarPersona({
-        rol: ROLES.CONYUGE,
-        nombre: conyuge.nombre,
-        apellido: conyuge.apellido,
-        dni: conyuge.dni,
-        cuil: conyuge.cuil,
-        domicilio: conyuge.domicilio,
-        estadoCivil: conyuge.estadoCivil
-      });
-    }
-
-    // Prepare data for PDF generation
-    const datos = {
-      vehiculo,
-      vendedor: formatPersonData(vendedor),
-      comprador: formatPersonData(comprador),
-      conyuge: conyuge ? formatPersonData(conyuge) : null
-    };
-
-    // Generate PDF
     const formKey = req.body.formulario;
-    const archivo = await generarPDF(datos, formKey);
+    
+    if (!formKey || !['form02', 'form08'].includes(formKey)) {
+      return res.status(400).json({ error: 'Formulario no especificado o inválido' });
+    }
 
-    logger.info(`PDF descargado: ${archivo}`);
-
-    // Send PDF file
-    const rutaArchivo = path.join(__dirname, config.paths.output, archivo);
+    const archivo = await generarPDF(req.body, formKey);
+    const rutaArchivo = path.join(__dirname, 'output', archivo);
+    
     res.download(rutaArchivo, archivo, (err) => {
       if (err && err.code !== 'ERR_HTTP_HEADERS_SENT') {
-        logger.error('Error descargando archivo', { error: err.message });
+        console.error('Error descargando archivo:', err.message);
       }
     });
   } catch (error) {
-    // Re-throw to let error handler catch it
-    throw error;
+    console.error('Error:', error.message);
+    res.status(error.statusCode || 500).json({ error: error.message });
   }
-}));
+});
 
-// ============= ERROR HANDLING =============
-app.use(notFound);
-app.use(errorHandler);
+app.use((req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada' });
+});
 
-// ============= SERVER START =============
-const { port, host } = config.server;
-
-app.listen(port, host, () => {
-  logger.info(`Servidor iniciado`, {
-    url: `http://${host}:${port}`,
-    environment: process.env.NODE_ENV || 'development'
-  });
+app.listen(PORT, HOST, () => {
+  console.log(`Servidor en http://${HOST}:${PORT}`);
 });

@@ -1,23 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { PDFDocument } from 'pdf-lib';
-import { logger } from './logger.js';
-
-import * as form04 from './data/form04.js';
+import * as form02 from './data/form02.js';
 import * as form08 from './data/form08.js';
 
-const FORMS = {
-  form04,
-  form08
-};
+const FORMS = { form02, form08 };
 
-/**
- * Generate PDF from template and data
- * @param {Object} datos - Form data
- * @param {string} formKey - Form type identifier
- * @returns {Promise<string>} Generated PDF filename
- * @throws {Error} If form is invalid or PDF generation fails
- */
 export async function generarPDF(datos, formKey) {
   const form = FORMS[formKey];
   
@@ -28,108 +16,100 @@ export async function generarPDF(datos, formKey) {
   }
 
   try {
-    const pdfPath = path.join(process.cwd(), 'templates', form.template);
-    
-    // Verify template exists
-    if (!fs.existsSync(pdfPath)) {
-      const error = new Error(`Template de formulario no encontrado: ${form.template}`);
-      error.statusCode = 500;
-      throw error;
-    }
-
-    const pdfBytes = fs.readFileSync(pdfPath);
-    const pdfDoc = await PDFDocument.load(pdfBytes);
-    const page = pdfDoc.getPages()[0];
-
-    const { coords } = form;
-
-    // Draw vehicle data
-    drawVehicleData(page, datos.vehiculo, coords);
-
-    // Draw form-specific data
-    if (coords.vendedor) {
-      drawPersonData(page, coords, datos);
-    }
-
-    // Save PDF
     const outputName = `${formKey}_${Date.now()}.pdf`;
     const outputPath = path.join(process.cwd(), 'output', outputName);
-
-    // Ensure output directory exists
     const outputDir = path.dirname(outputPath);
+    
     if (!fs.existsSync(outputDir)) {
       fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    fs.writeFileSync(outputPath, await pdfDoc.save());
-    logger.info(`PDF generado: ${outputName}`);
-    
-    return outputName;
+    console.log(`Generando PDF ${formKey}`);
+
+    // Multipage PDF (2 hojas)
+    if (form.hoja1 && form.hoja2) {
+      const hoja1Path = path.join(process.cwd(), 'templates', form.hoja1.template);
+      const hoja2Path = path.join(process.cwd(), 'templates', form.hoja2.template);
+
+      if (!fs.existsSync(hoja1Path) || !fs.existsSync(hoja2Path)) {
+        const missing = !fs.existsSync(hoja1Path) ? form.hoja1.template : form.hoja2.template;
+        const error = new Error(`Template no encontrado: ${missing}`);
+        error.statusCode = 500;
+        throw error;
+      }
+
+      const doc1 = await PDFDocument.load(fs.readFileSync(hoja1Path));
+      const doc2 = await PDFDocument.load(fs.readFileSync(hoja2Path));
+      const outPdf = await PDFDocument.create();
+
+      const [page1] = await outPdf.copyPages(doc1, [0]);
+      const [page2] = await outPdf.copyPages(doc2, [0]);
+      outPdf.addPage(page1);
+      outPdf.addPage(page2);
+
+      drawFieldsOnPage(page1, form.hoja1.coords, datos);
+      drawFieldsOnPage(page2, form.hoja2.coords, datos);
+
+      fs.writeFileSync(outputPath, await outPdf.save());
+      console.log(`PDF generado (2 páginas): ${outputName}`);
+      return outputName;
+    }
+
+    // Single page PDF
+    if (form.template && form.coords) {
+      const pdfPath = path.join(process.cwd(), 'templates', form.template);
+      if (!fs.existsSync(pdfPath)) {
+        const error = new Error(`Template no encontrado: ${form.template}`);
+        error.statusCode = 500;
+        throw error;
+      }
+
+      const pdfDoc = await PDFDocument.load(fs.readFileSync(pdfPath));
+      const page = pdfDoc.getPages()[0];
+
+      drawFieldsOnPage(page, form.coords, datos);
+
+      fs.writeFileSync(outputPath, await pdfDoc.save());
+      console.log(`PDF generado: ${outputName}`);
+      return outputName;
+    }
+
+    throw new Error(`Definición de formulario inválida: ${formKey}`);
   } catch (error) {
-    logger.error(`Error generando PDF: ${formKey}`, { message: error.message });
+    console.error(`Error en generarPDF:`, error);
     throw error;
   }
 }
 
-// Draw vehicle information on PDF
-function drawVehicleData(page, vehiculo, coords) {
-  if (!vehiculo || !coords.vehiculo) return;
+function drawFieldsOnPage(page, coords, datos) {
+  if (!coords || Object.keys(coords).length === 0) return;
 
-  const drawText = (text, coord) => {
-    if (text && coord) {
-      page.drawText(text, {
-        ...coord,
-        size: 8,  // 👈 FONT SIZE - Change here
-        // font: helveticaFont
-      });
-    }
-  };
+  for (const [fieldName, coord] of Object.entries(coords)) {
+    if (!coord || typeof coord !== 'object') continue;
 
-  drawText(vehiculo.patente, coords.vehiculo.patente);
-  drawText(vehiculo.chasis, coords.vehiculo.chasis);
-  drawText(vehiculo.motor, coords.vehiculo.motor);
-}
+    // Coordenada simple {x, y}
+    if (typeof coord.x === 'number' && typeof coord.y === 'number') {
+      const value = datos[fieldName];
+      if (value != null && value !== '' && value !== undefined) {
+        try {
+          page.drawText(String(value), { x: coord.x, y: coord.y, size: 9 });
+        } catch (err) {
+          console.error(`Error dibujando ${fieldName}:`, err.message);
+        }
+      }
+    } 
+    // Mapa de opciones {OPCION1: {x,y}, OPCION2: {x,y}}
+    else if (typeof coord === 'object' && !('x' in coord)) {
+      const value = String(datos[fieldName] || '').toUpperCase();
+      const optionCoord = coord[value];
 
-// Draw person data (seller, buyer, spouse) on PDF
-function drawPersonData(page, coords, datos) {
-  const roles = [
-    { key: 'vendedor', data: datos.vendedor },
-    { key: 'comprador', data: datos.comprador },
-    { key: 'conyuge', data: datos.conyuge }
-  ];
-
-  roles.forEach(({ key, data }) => {
-    if (data && coords[key]) {
-      drawIndividualPerson(page, coords[key], data);
-    }
-  });
-}
-
-// Draw individual person information
-function drawIndividualPerson(page, coordsPerson, data) {
-  const drawText = (text, coord) => {
-    if (text && coord) {
-      page.drawText(text, {
-        ...coord,
-        size: 8,  // 👈 FONT SIZE - Change here
-        // font: helveticaFont
-      });
-    }
-  };
-
-  drawText(data.nombre, coordsPerson.nombre);
-  drawText(data.dni, coordsPerson.dni);
-  drawText(data.cuil, coordsPerson.cuil);
-  drawText(data.domicilio, coordsPerson.domicilio);
-
-  if (data.estadoCivil && coordsPerson.estadoCivil) {
-    const estadoCivilKey = data.estadoCivil.toUpperCase();
-    const coordEstadoCivil = coordsPerson.estadoCivil[estadoCivilKey];
-    if (coordEstadoCivil) {
-      page.drawText('X', {
-        ...coordEstadoCivil,
-        size: 8  // 👈 FONT SIZE for checkbox mark
-      });
+      if (optionCoord && typeof optionCoord.x === 'number') {
+        try {
+          page.drawText('X', { x: optionCoord.x, y: optionCoord.y, size: 12 });
+        } catch (err) {
+          console.error(`Error dibujando checkbox ${fieldName}:`, err.message);
+        }
+      }
     }
   }
 }

@@ -1,165 +1,545 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Formularios Automotor</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script defer src="/validation.js"></script>
-</head>
-
-<body>
-  <div class="container">
-    <h1>Formularios Automotor</h1>
-
     <form method="POST" action="/generar">
 
       <!-- FORMULARIO -->
       <div class="card">
         <h2>Tipo de formulario</h2>
         <div class="form-group">
-          <select name="formulario" required>
-            <option value="form04">Formulario 04</option>
+          <select id="formularioSelect" name="formulario" required>
+            <option value="form02">Formulario 02</option>
             <option value="form08">Formulario 08</option>
           </select>
         </div>
       </div>
 
-      <!-- VEHÍCULO -->
-      <div class="card">
-        <h2>Datos del Vehículo</h2>
-        <div class="grid">
-          <div class="form-group">
-            <label>Patente</label>
-            <input type="text" name="vehiculo_patente" />
-          </div>
-          <div class="form-group">
-            <label>Nº Chasis</label>
-            <input type="text" name="vehiculo_chasis" />
-          </div>
-          <div class="form-group">
-            <label>Nº Motor</label>
-            <input type="text" name="vehiculo_motor" />
-          </div>
-        </div>
-      </div>
+      <!-- ========== FORM02 SECTION ========== -->
+      <div id="form02-section">
 
-      <!-- VENDEDOR -->
+      <!-- ========== HOJA 1 (form02_hoja1) ========== -->
       <div class="card">
-        <h2>Vendedor</h2>
-        <div class="grid">
-          <div class="form-group">
-            <input type="text" name="vendedor_nombre" placeholder="Nombre" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="vendedor_apellido" placeholder="Apellido" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="vendedor_dni" placeholder="DNI" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="vendedor_cuil" placeholder="CUIL / CUIT" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="vendedor_domicilio" placeholder="Domicilio" />
-          </div>
+        <h2>Hoja 1 - Datos principales</h2>
+
+        <div class="form-group">
+          <label>Cod. Registro</label>
+          <input type="text" name="codRegistro" />
         </div>
 
         <div class="form-group">
-          <select name="vendedor_estadoCivil">
-            <option value="">Seleccione estado civil</option>
-            <option value="soltero">Soltero</option>
-            <option value="casado">Casado</option>
-            <option value="divorciado">Divorciado</option>
-            <option value="viudo">Viudo</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- COMPRADOR -->
-      <div class="card">
-        <h2>Comprador</h2>
-        <div class="grid">
-          <div class="form-group">
-            <input type="text" name="comprador_nombre" placeholder="Nombre" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="comprador_apellido" placeholder="Apellido" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="comprador_dni" placeholder="DNI" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="comprador_cuil" placeholder="CUIL / CUIT" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="comprador_domicilio" placeholder="Domicilio" />
-          </div>
+          <label>Nro Arancel</label>
+          <input type="text" name="nroArancel" />
         </div>
 
         <div class="form-group">
-          <select name="comprador_estadoCivil">
-            <option value="">Seleccione estado civil</option>
-            <option value="soltero">Soltero</option>
-            <option value="casado">Casado</option>
-            <option value="divorciado">Divorciado</option>
-            <option value="viudo">Viudo</option>
+          <label>Monto Arancel</label>
+          <input type="number" name="montoArancel" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Solicitud (1-20)</label>
+          <select name="tipoSolicitud">
+            <option value="">Seleccione</option>
+            ${[...Array(20)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}
           </select>
         </div>
+
+        <div class="form-group">
+          <label>Declaraciones</label>
+          <input type="text" name="declaraciones" />
+        </div>
+
+        <div class="form-group">
+          <label>Apellido y Nombre del Solicitante</label>
+          <input type="text" name="apellidoNombreSolicitante" />
+        </div>
+
+        <div class="form-group">
+          <label>Apellido y Nombre del Apoderado</label>
+          <input type="text" name="apellidoNombreApoderado" />
+        </div>
+
+        <div class="form-group">
+          <label>Documento Solicitante (tipo)</label>
+          <select name="solicitanteDocumentoTipo">
+            <option value="DNI">DNI</option>
+            <option value="LE">LE</option>
+            <option value="LC">LC</option>
+            <option value="CI">CI</option>
+            <option value="PASAPORTE">PASAPORTE</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Nro Documento Solicitante</label>
+          <input type="text" name="solicitanteNumeroDocumento" />
+        </div>
+
+        <div class="form-group">
+          <label>Autoridad Documento Solicitante</label>
+          <input type="text" name="solicitanteAutoridadDocumento" />
+        </div>
+
+        <h3>Datos del vehículo (hoja1)</h3>
+        <div class="form-group">
+          <label>Dominio</label>
+          <input type="text" name="dominioAuto" />
+        </div>
+        <div class="form-group">
+          <label>Marca</label>
+          <input type="text" name="marcaAuto" />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <input type="text" name="tipoAuto" />
+        </div>
+        <div class="form-group">
+          <label>Modelo</label>
+          <input type="text" name="modeloAuto" />
+        </div>
+        <div class="form-group">
+          <label>Marca Motor</label>
+          <input type="text" name="marcaMotor" />
+        </div>
+        <div class="form-group">
+          <label>Nro Motor</label>
+          <input type="text" name="nroMotor" />
+        </div>
+        <div class="form-group">
+          <label>Marca Chasis</label>
+          <input type="text" name="marcaChasis" />
+        </div>
+        <div class="form-group">
+          <label>Nro Chasis</label>
+          <input type="text" name="nroChasis" />
+        </div>
       </div>
 
-      <!-- CÓNYUGE -->
+      <!-- ========== HOJA 2 (form02_hoja2) ========== -->
       <div class="card">
-        <h2>Cónyuge / Representante</h2>
+        <h2>Hoja 2 - Medidas, titulares y vendedor</h2>
 
-        <div class="form-group checkbox">
-          <input type="checkbox" id="tieneConyuge" name="tieneConyuge" value="SI" />
-          <label for="tieneConyuge">Incluir cónyuge / representante</label>
+        <div class="form-group">
+          <label>Dia Orden Medida</label>
+          <input type="number" name="diaOrdenMedida" />
+        </div>
+        <div class="form-group">
+          <label>Mes Orden Medida</label>
+          <input type="number" name="mesOrdenMedida" />
+        </div>
+        <div class="form-group">
+          <label>Año Orden Medida</label>
+          <input type="number" name="anoOrdenMedida" />
         </div>
 
-        <div id="conyugeCampos" class="grid">
-          <div class="form-group">
-            <input type="text" name="conyuge_nombre" placeholder="Nombre" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="conyuge_apellido" placeholder="Apellido" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="conyuge_dni" placeholder="DNI" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="conyuge_cuil" placeholder="CUIL / CUIT" />
-          </div>
-          <div class="form-group">
-            <input type="text" name="conyuge_domicilio" placeholder="Domicilio" />
-          </div>
+        <div class="form-group">
+          <label>Dia Levantamiento Medida</label>
+          <input type="number" name="diaLevantamientoMedida" />
+        </div>
+        <div class="form-group">
+          <label>Mes Levantamiento Medida</label>
+          <input type="number" name="mesLevantamientoMedida" />
+        </div>
+        <div class="form-group">
+          <label>Año Levantamiento Medida</label>
+          <input type="number" name="anoLevantamientoMedida" />
+        </div>
 
-          <div class="form-group">
-            <select name="conyuge_estadoCivil">
-              <option value="">Seleccione estado civil</option>
-              <option value="soltero">Soltero/a</option>
-              <option value="casado">Casado/a</option>
-              <option value="divorciado">Divorciado/a</option>
-              <option value="viudo">Viudo/a</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label>Juzgado</label>
+          <input type="text" name="juzgadoMedida" />
+        </div>
+        <div class="form-group">
+          <label>Secretaría</label>
+          <input type="text" name="secretariaMedida" />
+        </div>
+
+        <div class="form-group">
+          <label>Apellido y Nombre del Titular</label>
+          <input type="text" name="apellidoNombreTitular" />
+        </div>
+        <div class="form-group">
+          <label>Condominio Embargado</label>
+          <input type="text" name="condominioEmbargado" />
+        </div>
+
+        <div class="form-group">
+          <label>Documento Titular (tipo)</label>
+          <select name="titularDocumentoTipo">
+            <option value="DNI">DNI</option>
+            <option value="LE">LE</option>
+            <option value="LC">LC</option>
+            <option value="CI">CI</option>
+            <option value="PASAPORTE">PASAPORTE</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nro Documento Titular</label>
+          <input type="text" name="titularNumeroDocumento" />
+        </div>
+        <div class="form-group">
+          <label>Autoridad Documento Titular</label>
+          <input type="text" name="titularAutoridadDocumento" />
+        </div>
+
+        <div class="form-group">
+          <label>Personería Titular</label>
+          <input type="text" name="titularPersoneria" />
+        </div>
+        <div class="form-group">
+          <label>Nro Inscripción Titular</label>
+          <input type="text" name="titularNroInscripcion" />
+        </div>
+        <div class="form-group">
+          <label>Dia Inscripción</label>
+          <input type="number" name="diaInscripcion" />
+        </div>
+        <div class="form-group">
+          <label>Mes Inscripción</label>
+          <input type="number" name="mesInscripcion" />
+        </div>
+        <div class="form-group">
+          <label>Año Inscripción</label>
+          <input type="number" name="anoInscripcion" />
+        </div>
+
+        <div class="form-group">
+          <label>Apellido y Nombre de Vendedor</label>
+          <input type="text" name="apellidoNombreVendedor" />
+        </div>
+        <div class="form-group">
+          <label>Fecha Transferencia</label>
+          <input type="date" name="fechaTransferencia" />
+        </div>
+
+        <div class="form-group">
+          <label>Nro RPA Motor</label>
+          <input type="text" name="nroRPAMotor" />
+        </div>
+        <div class="form-group">
+          <label>Nro RPA Chasis</label>
+          <input type="text" name="nroRPAChasis" />
+        </div>
+
+        <div class="form-group">
+          <label>Observaciones</label>
+          <input type="text" name="observaciones" />
         </div>
       </div>
 
-    <button type="submit">Generar PDF</button>
+      </div>
+      <!-- End form02-section -->
 
+      <!-- ========== FORM08 SECTION ========== -->
+      <div id="form08-section" style="display: none;">
+
+      <!-- ========== HOJA 1 (form08_hoja1) ========== -->
+      <div class="card">
+        <h2>Hoja 1 - Contrato, Vehículo y Comprador</h2>
+
+        <h3>Datos del Contrato</h3>
+        <div class="form-group">
+          <label>Lugar del Contrato</label>
+          <input type="text" name="lugarContrato" />
+        </div>
+        <div class="form-group">
+          <label>Fecha del Contrato</label>
+          <input type="date" name="fechaContrato" />
+        </div>
+        <div class="form-group">
+          <label>Precio de Compra</label>
+          <input type="number" name="precioCompra" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Dominio</label>
+          <input type="text" name="dominio" />
+        </div>
+        <div class="form-group">
+          <label>Código Registro</label>
+          <input type="text" name="codRegistro" />
+        </div>
+        <div class="form-group">
+          <label>Nro Arancel</label>
+          <input type="text" name="nroArancel" />
+        </div>
+        <div class="form-group">
+          <label>Monto Arancel</label>
+          <input type="number" name="montoArancel" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Porcentaje de Compra</label>
+          <input type="number" name="porcentajeCompra" step="0.01" />
+        </div>
+
+        <h3>Datos del Vehículo</h3>
+        <div class="form-group">
+          <label>Dominio</label>
+          <input type="text" name="dominioAuto" />
+        </div>
+        <div class="form-group">
+          <label>Marca</label>
+          <input type="text" name="marcaAuto" />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <input type="text" name="tipoAuto" />
+        </div>
+        <div class="form-group">
+          <label>Modelo</label>
+          <input type="text" name="modeloAuto" />
+        </div>
+        <div class="form-group">
+          <label>Marca Motor</label>
+          <input type="text" name="marcaMotor" />
+        </div>
+        <div class="form-group">
+          <label>Nro Motor</label>
+          <input type="text" name="nroMotor" />
+        </div>
+        <div class="form-group">
+          <label>Marca Chasis</label>
+          <input type="text" name="marcaChasis" />
+        </div>
+        <div class="form-group">
+          <label>Nro Chasis</label>
+          <input type="text" name="nroChasis" />
+        </div>
+        <div class="form-group">
+          <label>Uso</label>
+          <input type="text" name="usoAuto" />
+        </div>
+        <div class="form-group">
+          <label>Fecha de Deuda</label>
+          <input type="date" name="fechaDeuda" />
+        </div>
+        <div class="form-group">
+          <label>Importe de Deuda</label>
+          <input type="number" name="importeDeuda" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Acreedor de Deuda</label>
+          <input type="text" name="acreedorDeuda" />
+        </div>
+
+        <h3>Datos del Comprador</h3>
+        <div class="form-group">
+          <label>Apellido y Nombre</label>
+          <input type="text" name="apellidoNombreComprador" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="emailComprador" />
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" name="telefonoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Calle</label>
+          <input type="text" name="calleComprador" />
+        </div>
+        <div class="form-group">
+          <label>Número</label>
+          <input type="text" name="nroCalleComprador" />
+        </div>
+        <div class="form-group">
+          <label>Piso</label>
+          <input type="text" name="pisoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Departamento</label>
+          <input type="text" name="dptoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Código Postal</label>
+          <input type="text" name="codigoPostalComprador" />
+        </div>
+        <div class="form-group">
+          <label>Localidad</label>
+          <input type="text" name="localidadComprador" />
+        </div>
+        <div class="form-group">
+          <label>Departamento</label>
+          <input type="text" name="departamentoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Provincia</label>
+          <input type="text" name="provinciaComprador" />
+        </div>
+        <div class="form-group">
+          <label>Profesión</label>
+          <input type="text" name="profesionComprador" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de Documento</label>
+          <select name="documentoTipoComprador">
+            <option value="">Seleccione</option>
+            <option value="DNI">DNI</option>
+            <option value="LE">LE</option>
+            <option value="LC">LC</option>
+            <option value="CI">CI</option>
+            <option value="PASAPORTE">PASAPORTE</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nro de Documento</label>
+          <input type="text" name="nroDocComprador" />
+        </div>
+        <div class="form-group">
+          <label>Autoridad de Documento</label>
+          <input type="text" name="autoridadDocComprador" />
+        </div>
+        <div class="form-group">
+          <label>CUIT-CUIL-CDI</label>
+          <input type="text" name="cuitCuilComprador" />
+        </div>
+        <div class="form-group">
+          <label>Lugar de Nacimiento</label>
+          <input type="text" name="lugarNacimientoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Día de Nacimiento</label>
+          <input type="number" name="diaNacimientoComprador" min="1" max="31" />
+        </div>
+        <div class="form-group">
+          <label>Mes de Nacimiento</label>
+          <input type="number" name="mesNacimientoComprador" min="1" max="12" />
+        </div>
+        <div class="form-group">
+          <label>Año de Nacimiento</label>
+          <input type="number" name="anoNacimientoComprador" />
+        </div>
+        <div class="form-group">
+          <label>Estado Civil</label>
+          <select name="estadoCivilComprador">
+            <option value="">Seleccione</option>
+            <option value="SOLTERO">Soltero</option>
+            <option value="CASADO">Casado</option>
+            <option value="VIUDO">Viudo</option>
+            <option value="DIVORCIADO">Divorciado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nro de Nupcia</label>
+          <input type="date" name="nroNupciaComprador" />
+        </div>
+        <div class="form-group">
+          <label>Apellido y Nombre de Cónyuge</label>
+          <input type="text" name="apellidoNombreConyugeComprador" />
+        </div>
+        <div class="form-group">
+          <label>Personería</label>
+          <input type="text" name="personeriaComprador" />
+        </div>
+        <div class="form-group">
+          <label>Nro de Inscripción</label>
+          <input type="text" name="nroInscripcionComprador" />
+        </div>
+        <div class="form-group">
+          <label>Día de Inscripción</label>
+          <input type="number" name="diaInscripcionComprador" min="1" max="31" />
+        </div>
+        <div class="form-group">
+          <label>Mes de Inscripción</label>
+          <input type="number" name="mesInscripcionComprador" min="1" max="12" />
+        </div>
+        <div class="form-group">
+          <label>Año de Inscripción</label>
+          <input type="number" name="anoInscripcionComprador" />
+        </div>
+      </div>
+
+      <!-- ========== HOJA 2 (form08_hoja2) ========== -->
+      <div class="card">
+        <h2>Hoja 2 - Vendedor y Apoderado</h2>
+
+        <h3>Datos del Vendedor</h3>
+        <div class="form-group">
+          <label>Porcentaje de Venta</label>
+          <input type="number" name="porcentajeVenta" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Apellido y Nombre</label>
+          <input type="text" name="apellidoNombreVendedor" />
+        </div>
+        <div class="form-group">
+          <label>Estado Civil</label>
+          <select name="estadoCivilVendedor">
+            <option value="">Seleccione</option>
+            <option value="SOLTERO">Soltero</option>
+            <option value="CASADO">Casado</option>
+            <option value="VIUDO">Viudo</option>
+            <option value="DIVORCIADO">Divorciado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nro de Nupcia</label>
+          <input type="date" name="nroNupciaVendedor" />
+        </div>
+
+        <h3>Datos del Apoderado</h3>
+        <div class="form-group">
+          <label>Apellido y Nombre</label>
+          <input type="text" name="apellidoNombreApoderado" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de Documento</label>
+          <select name="documentoTipoApoderado">
+            <option value="">Seleccione</option>
+            <option value="DNI">DNI</option>
+            <option value="LE">LE</option>
+            <option value="LC">LC</option>
+            <option value="CI">CI</option>
+            <option value="PASAPORTE">PASAPORTE</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nro de Documento</label>
+          <input type="text" name="nroDocApoderado" />
+        </div>
+        <div class="form-group">
+          <label>Autoridad de Documento</label>
+          <input type="text" name="autoridadDocApoderado" />
+        </div>
+        <div class="form-group">
+          <label>Apellido y Nombre de Cónyuge</label>
+          <input type="text" name="apellidoNombreConyugeApoderado" />
+        </div>
+      </div>
+
+      </div>
+      <!-- End form08-section -->
+
+      <button type="submit">Generar PDF</button>
     </form>
-  </div>
 
-  <script>
-    const checkbox = document.getElementById("tieneConyuge");
-    const campos = document.getElementById("conyugeCampos");
+    <script>
+      // Dynamic form switching based on formulario selection
+      const formularioSelect = document.getElementById('formularioSelect');
+      const form02Section = document.getElementById('form02-section');
+      const form08Section = document.getElementById('form08-section');
 
-    checkbox.addEventListener("change", () => {
-      campos.style.display = checkbox.checked ? "grid" : "none";
-    });
-  </script>
+      formularioSelect.addEventListener('change', (event) => {
+        const selectedForm = event.target.value;
+        
+        if (selectedForm === 'form02') {
+          form02Section.style.display = 'block';
+          form08Section.style.display = 'none';
+        } else if (selectedForm === 'form08') {
+          form02Section.style.display = 'none';
+          form08Section.style.display = 'block';
+        }
+      });
 
+      // Initialize visibility on page load
+      window.addEventListener('load', () => {
+        const initialForm = formularioSelect.value;
+        if (initialForm === 'form02') {
+          form02Section.style.display = 'block';
+          form08Section.style.display = 'none';
+        } else if (initialForm === 'form08') {
+          form02Section.style.display = 'none';
+          form08Section.style.display = 'block';
+        }
+      });
+    </script>
 
 </body>
-
 </html>
